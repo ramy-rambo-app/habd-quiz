@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>هبد مثبت | كويز</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0b0b;color:#fff;font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,"Geeza Pro",Arial,sans-serif}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:16px 16px 24px}
+.brand{display:flex;align-items:center;justify-content:space-between;font-weight:800;color:#ffd400;font-size:18px}
+.brand small{color:#888;font-weight:500;font-size:13px}
+.bar{height:8px;background:#222;border-radius:8px;margin:14px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#ffd400;transition:width .3s}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+h1{font-size:40px;line-height:1.35;margin:28px 0 10px;font-weight:900}
+h1 span{color:#ffd400}
+p.sub{color:#bbb;font-size:18px;line-height:1.7;margin:0 0 24px}
+.q{font-size:26px;line-height:1.55;font-weight:800;margin:6px 0 18px;min-height:120px}
+.opt{display:block;width:100%;text-align:right;background:#1a1a1a;color:#fff;border:2px solid #333;border-radius:16px;padding:16px 18px;margin-bottom:12px;font:inherit;font-size:20px;font-weight:600;cursor:pointer;min-height:58px}
+.opt:active{transform:scale(.98)}
+.opt.ok{background:#12391f;border-color:#2ecc71}
+.opt.no{background:#3d1414;border-color:#e74c3c}
+.opt[disabled]{cursor:default}
+.fact{display:none;background:#1a1a1a;border-right:6px solid #ffd400;border-radius:12px;padding:14px 16px;margin:6px 0 14px;font-size:17px;line-height:1.7;color:#eee}
+.fact b{color:#ffd400}
+.fact small{display:block;color:#999;margin-top:6px;font-size:14px}
+.btn{background:#ffd400;color:#000;border:0;border-radius:16px;padding:16px;font:inherit;font-size:21px;font-weight:900;width:100%;cursor:pointer;min-height:60px;margin-top:auto}
+.btn.alt{background:#222;color:#fff;margin-top:12px}
+.btn[hidden]{display:none}
+.score{font-size:96px;font-weight:900;color:#ffd400;text-align:center;margin:20px 0 0;line-height:1}
+.score small{font-size:34px;color:#888}
+.verdict{text-align:center;font-size:24px;font-weight:800;margin:14px 0 22px;line-height:1.6}
+.share{background:#1a1a1a;border:2px dashed #444;border-radius:14px;padding:14px;font-size:17px;line-height:1.7;margin-bottom:14px;text-align:center}
+.tap{position:fixed;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:4px solid #fff;background:rgba(255,212,0,.35);pointer-events:none;animation:r .5s forwards;z-index:9}
+@keyframes r{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="brand"><span> هبد مثبت</span><small id="cnt"></small></div>
+ <div class="bar"><i id="pb"></i></div>
+
+ <section class="screen on" id="s0">
+  <h1>معلومات عامة <span>بجد</span>…<br>وهلس على أصوله</h1>
+  <p class="sub">٦ أسئلة من الريلز اللي نزلت. فاكر الإجابات ولا كنت بتهبد؟</p>
+  <button class="btn" id="start">يلا نبدأ</button>
+ </section>
+
+ <section class="screen" id="s1">
+  <div class="q" id="q"></div>
+  <div id="opts"></div>
+  <div class="fact" id="fact"></div>
+  <button class="btn" id="next" hidden>التالي</button>
+ </section>
+
+ <section class="screen" id="s2">
+  <div class="score"><span id="sc">0</span><small> / 6</small></div>
+  <div class="verdict" id="vd"></div>
+  <div class="share" id="sh"></div>
+  <button class="btn" id="shbtn">شارك نتيجتك</button>
+  <button class="btn alt" id="again">العب تاني</button>
+ </section>
+</div>
+<script>
+var Q=[
+{q:"كام جرام ملح في اليوم الحد الأقصى اللي بتنصح بيه منظمة الصحة العالمية؟",o:["أقل من ٥ جرام (معلقة شاي صغيرة)","١٠ جرام","١٥ جرام","٢٠ جرام"],a:0,f:"المنظمة بتنصح بأقل من ٥ جرام ملح في اليوم. أغلبنا بياخد الضعف تقريبًا.",s:"المصدر: منظمة الصحة العالمية"},
+{q:"الصابون المضاد للبكتيريا بيقتل جراثيم أكتر من الصابون العادي؟",o:["أيوه، بكتير","لأ، مفيش دليل إنه أحسن من العادي","بيقتل الفيروسات بس","بيقتل البكتيريا النافعة بس"],a:1,f:"في ٢٠١٦ الـFDA منعت ١٩ مادة من الصابون المضاد للبكتيريا، لأن مفيش دليل إنها أحسن من الماية والصابون العادي.",s:"المصدر: FDA، ٢٠١٦"},
+{q:"الشاي الأخضر بينحّف؟ مراجعة كوكرين لتجارب كتير قالت إيه؟",o:["بينزل ٥ كيلو في الشهر","بينزل ٢ كيلو في الأسبوع","فرق حوالي ٤٠ جرام بس، ومش مؤثر إحصائيًا","بيزوّد الوزن"],a:2,f:"المراجعة لقت فرق حوالي ٤٠ جرام في الوزن، وده مش فرق له دلالة إحصائية. يعني مش هيحل مشكلتك.",s:"المصدر: مراجعة Cochrane"},
+{q:"اتفقت مع حد بالكلام بس من غير ورقة. الاتفاق ده ملزم قانونًا في مصر؟",o:["لأ، لازم ورقة","أيوه، لو في إيجاب وقبول متطابقين","بس لو في شهود اتنين","بس لو فوق ١٠ آلاف جنيه"],a:1,f:"القانون المدني المصري (مادة ٨٩) بيقول العقد بيتم بمجرد تطابق إرادتين. الورقة بتثبت الاتفاق، مش شرط لوجوده. الإثبات هو الصعب.",s:"المصدر: القانون المدني المصري، مادة ٨٩"},
+{q:"العرق بيطلّع السموم من الجسم؟",o:["أيوه، ده سبب العرق","لأ، السموم بتتخلص منها الكلى والكبد","بس لو رياضة عنيفة","بس في الساونا"],a:1,f:"العرق أغلبه ماية وملح وبيبرّد الجسم. الكلى والكبد هما اللي بيشيلوا السموم، مش الجلد.",s:"المصدر: دراسة في مجلة Temperature، ٢٠١٩"},
+{q:"بنستخدم ١٠٪ بس من مخنا؟",o:["أيوه، ١٠٪ بس","لأ، مناطق المخ كلها بتشتغل على مدار اليوم","٣٠٪ بس","٥٠٪ بس"],a:1,f:"أسطورة قديمة. تصوير المخ بيبين إن كل مناطقه بتنشط في اليوم، حتى وقت النوم.",s:"المصدر: دراسات تصوير المخ العصبي"}
+];
+var i=0,sc=0,locked=false;
+function $(x){return document.getElementById(x)}
+function show(n){for(var k=0;k<3;k++)$("s"+k).className="screen"+(k==n?" on":"")}
+function render(){
+ var d=Q[i];locked=false;
+ $("q").textContent=d.q;$("cnt").textContent="سؤال "+(i+1)+" من "+Q.length;
+ $("pb").style.width=(i/Q.length*100)+"%";
+ var h=$("opts");h.innerHTML="";
+ d.o.forEach(function(t,k){var b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=function(){pick(k)};h.appendChild(b)});
+ $("fact").style.display="none";$("next").hidden=true;
+ $("next").textContent=(i==Q.length-1)?"شوف نتيجتك":"التالي";
+ window.scrollTo(0,0);
+}
+function pick(k){
+ if(locked)return;locked=true;
+ var d=Q[i],bs=$("opts").children;
+ for(var j=0;j<bs.length;j++){bs[j].disabled=true;if(j==d.a)bs[j].className="opt ok";}
+ var right=(k==d.a);if(right)sc++;else bs[k].className="opt no";
+ var f=$("fact");f.innerHTML="<b>"+(right?"صح":"غلط")+"</b> "+d.f+"<small>"+d.s+"</small>";
+ f.style.display="block";$("next").hidden=false;
+ setTimeout(function(){$("next").scrollIntoView({block:"end",behavior:"smooth"})},60);
+}
+function end(){
+ $("pb").style.width="100%";$("cnt").textContent="";show(2);$("sc").textContent=sc;
+ var v=sc==6?"مخ بجد! ٦ من ٦":sc>=4?"كويس. بتفهم، وفيه حاجات لسه بتتهبد عليك":sc>=2?"نص نص. المعلومة الغلط منتشرة، مش غلطتك":"إنت كنت بتهبد على أصوله";
+ $("vd").textContent=v;
+ $("sh").textContent="جبت "+sc+" من ٦ في كويز هبد مثبت تقدر تغلبني؟";
+}
+$("start").onclick=function(){i=0;sc=0;show(1);render()};
+$("next").onclick=function(){if(i<Q.length-1){i++;render()}else end()};
+$("again").onclick=function(){i=0;sc=0;show(0);$("pb").style.width="0";$("cnt").textContent=""};
+$("shbtn").onclick=function(){
+ var t=$("sh").textContent+" "+location.href;
+ if(navigator.share){navigator.share({text:t}).catch(function(){})}
+ else if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){$("shbtn").textContent="اتنسخ"},function(){$("shbtn").textContent="انسخ الجملة بإيدك"})}
+ else{$("shbtn").textContent="انسخ الجملة بإيدك"}
+};
+if(/demo/.test(location.search))document.addEventListener("pointerdown",function(e){var d=document.createElement("div");d.className="tap";d.style.left=e.clientX+"px";d.style.top=e.clientY+"px";document.body.appendChild(d);setTimeout(function(){d.remove()},550)});
+</script>
+</body></html>
